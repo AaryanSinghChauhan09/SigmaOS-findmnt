@@ -1,7 +1,7 @@
 [component]
 name = "SigmaOS-findmnt"
 tier = 2
-stability = "scaffold"
+stability = "stable"
 language = "rust"
 license = "GPL-3.0-or-later"
 description = "findmnt(1)-compatible mount table tree lister"
@@ -12,6 +12,6 @@ provides = ["component"]
 depends_on = []
 
 [maturity]
-status = "Scaffold"
-test_evidence = "Compiles and passes AAA unit tests"
+status = "Implemented"
+test_evidence = "cargo test: mountinfo/mounts parse, tree order, target match; diff-verified byte-identical vs findmnt"
 next_milestone = "Hardware and runtime integration"
