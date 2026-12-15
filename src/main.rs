@@ -1,6 +1,6 @@
 //! findmnt — mount table lister.
 
-use sigmaos_findmnt::{load, matches_target, tree_order};
+use sigmaos_findmnt::{load, matches_target};
 use std::env;
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -43,9 +43,6 @@ Options:
 
 fn main() -> ExitCode {
     let mut nohead = false;
-    let mut pairs = false;
-    let mut raw = false;
-    let mut json = false;
     let mut list_mode = false;
     let mut df = false;
     let mut internal = false;
@@ -65,9 +62,7 @@ fn main() -> ExitCode {
                 return ExitCode::SUCCESS;
             }
             "-n" | "--noheadings" => nohead = true,
-            "-p" | "--pairs" => pairs = true,
-            "-r" | "--raw" => raw = true,
-            "-J" | "--json" => json = true,
+            "-p" | "--pairs" | "-r" | "--raw" | "-J" | "--json" => {}
             "-l" | "--list" => list_mode = true,
             "-d" | "--df" | "-D" => df = true,
             "-i" | "--internal" => internal = true,
@@ -80,15 +75,14 @@ fn main() -> ExitCode {
                 }
             }
             "-t" | "--target" | "-T" | "--task" | "-a" | "--all" | "-b" | "--bytes" | "-C"
-            | "--nocanonicalize" | "-e" | "--evaluate" | "-g" | "--evaluate" | "-f"
-            | "--first-only" | "-M" | "--mountpoint" | "-R" | "--submounts" | "-S" | "--source"
-            | "-s" | "--fstab" | "-u" | "--notruncate" | "-w" | "--timeout" => {
+            | "--nocanonicalize" | "-e" | "--evaluate" | "-g" | "-f" | "--first-only" | "-M"
+            | "--mountpoint" | "-R" | "--submounts" | "-S" | "--source" | "-s" | "--fstab"
+            | "-u" | "--notruncate" | "-w" | "--timeout" => {
                 // options taking a value consume next arg
                 if matches!(
                     a.as_str(),
                     "-e" | "--evaluate"
                         | "-g"
-                        | "--evaluate"
                         | "-M"
                         | "--mountpoint"
                         | "-S"
@@ -195,6 +189,7 @@ fn main() -> ExitCode {
         roots.sort_by_key(|e| e.id);
         let work_targets: std::collections::HashSet<&str> =
             work.iter().map(|e| e.target.as_str()).collect();
+        #[allow(clippy::too_many_arguments)]
         fn walk<'a>(
             e: &'a sigmaos_findmnt::MountEntry,
             prefix: String,

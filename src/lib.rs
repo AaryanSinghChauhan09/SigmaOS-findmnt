@@ -136,7 +136,7 @@ pub fn parse_mountinfo(text: &str) -> Vec<MountEntry> {
 pub fn load(mounts_path: &Path, mountinfo_path: &Path) -> ComponentResult<Vec<MountEntry>> {
     let info_text = fs::read_to_string(mountinfo_path).unwrap_or_default();
     let mounts_text = fs::read_to_string(mounts_path).unwrap_or_default();
-    let mut entries = if info_text.is_empty() {
+    let entries = if info_text.is_empty() {
         parse_mounts(&mounts_text)
     } else {
         parse_mountinfo(&info_text)
