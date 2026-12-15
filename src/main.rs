@@ -56,8 +56,14 @@ fn main() -> ExitCode {
     let mut args = env::args().skip(1).peekable();
     while let Some(a) = args.next() {
         match a.as_str() {
-            "-h" | "--help" => { print!("{USAGE}"); return ExitCode::SUCCESS; }
-            "-V" | "--version" => { println!("findmnt 0.1.0 (SigmaOS)"); return ExitCode::SUCCESS; }
+            "-h" | "--help" => {
+                print!("{USAGE}");
+                return ExitCode::SUCCESS;
+            }
+            "-V" | "--version" => {
+                println!("findmnt 0.1.0 (SigmaOS)");
+                return ExitCode::SUCCESS;
+            }
             "-n" | "--noheadings" => nohead = true,
             "-p" | "--pairs" => pairs = true,
             "-r" | "--raw" => raw = true,
@@ -69,19 +75,34 @@ fn main() -> ExitCode {
             "-v" | "--verbose" => verbose = true,
             "-o" | "--output" | "-c" | "--columns" => {
                 columns = args.next();
-                if a == "-c" || a == "--columns" { let _ = args.next(); }
-            }
-            "-t" | "--target" | "-T" | "--task" | "-a" | "--all" | "-b" | "--bytes"
-            | "-C" | "--nocanonicalize" | "-e" | "--evaluate" | "-g" | "--evaluate"
-            | "-f" | "--first-only" | "-M" | "--mountpoint" | "-R" | "--submounts"
-            | "-S" | "--source" | "-s" | "--fstab" | "-u" | "--notruncate"
-            | "-w" | "--timeout" => {
-                // options taking a value consume next arg
-                if matches!(a.as_str(), "-e" | "--evaluate" | "-g" | "--evaluate" | "-M" | "--mountpoint" | "-S" | "--source" | "-w" | "--timeout") {
+                if a == "-c" || a == "--columns" {
                     let _ = args.next();
                 }
             }
-            _ if a.starts_with('-') => { eprintln!("findmnt: invalid option: {a}"); return ExitCode::from(1); }
+            "-t" | "--target" | "-T" | "--task" | "-a" | "--all" | "-b" | "--bytes" | "-C"
+            | "--nocanonicalize" | "-e" | "--evaluate" | "-g" | "--evaluate" | "-f"
+            | "--first-only" | "-M" | "--mountpoint" | "-R" | "--submounts" | "-S" | "--source"
+            | "-s" | "--fstab" | "-u" | "--notruncate" | "-w" | "--timeout" => {
+                // options taking a value consume next arg
+                if matches!(
+                    a.as_str(),
+                    "-e" | "--evaluate"
+                        | "-g"
+                        | "--evaluate"
+                        | "-M"
+                        | "--mountpoint"
+                        | "-S"
+                        | "--source"
+                        | "-w"
+                        | "--timeout"
+                ) {
+                    let _ = args.next();
+                }
+            }
+            _ if a.starts_with('-') => {
+                eprintln!("findmnt: invalid option: {a}");
+                return ExitCode::from(1);
+            }
             _ => positional.push(a),
         }
     }
@@ -89,7 +110,10 @@ fn main() -> ExitCode {
     let mountinfo_path = PathBuf::from("/proc/self/mountinfo");
     let entries = match load(&mounts_path, &mountinfo_path) {
         Ok(e) => e,
-        Err(e) => { eprintln!("findmnt: {e}"); return ExitCode::from(1); }
+        Err(e) => {
+            eprintln!("findmnt: {e}");
+            return ExitCode::from(1);
+        }
     };
     // target filter
     let filtered: Vec<&sigmaos_findmnt::MountEntry> = if let Some(t) = positional.first() {
@@ -104,15 +128,30 @@ fn main() -> ExitCode {
         .map(|c| c.split(',').map(|s| s.trim().to_uppercase()).collect())
         .unwrap_or_else(|| {
             if df {
-                vec!["TARGET".into(), "SOURCE".into(), "FSTYPE".into(), "OPTIONS".into(), "FSROOT".into()]
+                vec![
+                    "TARGET".into(),
+                    "SOURCE".into(),
+                    "FSTYPE".into(),
+                    "OPTIONS".into(),
+                    "FSROOT".into(),
+                ]
             } else {
-                vec!["TARGET".into(), "SOURCE".into(), "FSTYPE".into(), "OPTIONS".into()]
+                vec![
+                    "TARGET".into(),
+                    "SOURCE".into(),
+                    "FSTYPE".into(),
+                    "OPTIONS".into(),
+                ]
             }
         });
     // dedupe targets for -U
     let mut seen = std::collections::HashSet::new();
     let work: Vec<&sigmaos_findmnt::MountEntry> = if uniq {
-        filtered.iter().copied().filter(|e| seen.insert(e.target.clone())).collect()
+        filtered
+            .iter()
+            .copied()
+            .filter(|e| seen.insert(e.target.clone()))
+            .collect()
     } else {
         filtered
     };
@@ -154,7 +193,8 @@ fn main() -> ExitCode {
             v.sort_by_key(|e| e.id);
         }
         roots.sort_by_key(|e| e.id);
-        let work_targets: std::collections::HashSet<&str> = work.iter().map(|e| e.target.as_str()).collect();
+        let work_targets: std::collections::HashSet<&str> =
+            work.iter().map(|e| e.target.as_str()).collect();
         fn walk<'a>(
             e: &'a sigmaos_findmnt::MountEntry,
             prefix: String,
@@ -170,7 +210,11 @@ fn main() -> ExitCode {
                 let name = if is_root {
                     e.target.clone()
                 } else {
-                    let conn = if is_last { "\u{2514}\u{2500}" } else { "\u{251c}\u{2500}" };
+                    let conn = if is_last {
+                        "\u{2514}\u{2500}"
+                    } else {
+                        "\u{251c}\u{2500}"
+                    };
                     format!("{prefix}{conn}{}", e.target)
                 };
                 let mut cells = mk_cells(e);
@@ -187,12 +231,32 @@ fn main() -> ExitCode {
                 };
                 let child_prefix = format!("{prefix}{ext}");
                 for (i, k) in kids.iter().enumerate() {
-                    walk(k, child_prefix.clone(), i + 1 == kids.len(), false, children, rows, mk_cells, work_targets, filter);
+                    walk(
+                        k,
+                        child_prefix.clone(),
+                        i + 1 == kids.len(),
+                        false,
+                        children,
+                        rows,
+                        mk_cells,
+                        work_targets,
+                        filter,
+                    );
                 }
             }
         }
         for (i, r) in roots.iter().enumerate() {
-            walk(r, String::new(), i + 1 == roots.len(), true, &children, rows, &mk_cells, &work_targets, filter);
+            walk(
+                r,
+                String::new(),
+                i + 1 == roots.len(),
+                true,
+                &children,
+                rows,
+                &mk_cells,
+                &work_targets,
+                filter,
+            );
         }
     };
 
@@ -201,7 +265,8 @@ fn main() -> ExitCode {
             rows.push((String::new(), mk_cells(e)));
         }
     } else {
-        let owned: Vec<sigmaos_findmnt::MountEntry> = entries.iter().map(|e| (*e).clone()).collect();
+        let owned: Vec<sigmaos_findmnt::MountEntry> =
+            entries.iter().map(|e| (*e).clone()).collect();
         render_tree(&owned, &work, !positional.is_empty(), &mut rows);
         // flat entries with id==0 not in tree
         for e in &owned {
@@ -217,7 +282,9 @@ fn main() -> ExitCode {
     for (_, cells) in &rows {
         for (i, c) in cells.iter().enumerate() {
             let w = c.chars().count();
-            if w > widths[i] { widths[i] = w; }
+            if w > widths[i] {
+                widths[i] = w;
+            }
         }
     }
     let mut out = String::new();

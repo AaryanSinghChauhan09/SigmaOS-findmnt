@@ -21,7 +21,10 @@ fn parses_mountinfo_fields() {
     assert!(root.options.contains("errors=remount-ro"));
     assert_eq!(root.parent_id, 1);
     // stacked mount: binfmt_misc child of autofs at same target
-    let binfmt = e.iter().filter(|x| x.target == "/proc/sys/fs/binfmt_misc").count();
+    let binfmt = e
+        .iter()
+        .filter(|x| x.target == "/proc/sys/fs/binfmt_misc")
+        .count();
     assert_eq!(binfmt, 2);
 }
 
@@ -38,7 +41,12 @@ fn tree_order_nests_by_parent_id() {
     let e = parse_mountinfo(MOUNTINFO);
     let order = tree_order(&e);
     // binfmt_misc (id 26, parent 25) must come after autofs (id 25)
-    let pos = |id_target: &str| order.iter().position(|(_, x)| x.target == id_target).unwrap();
+    let pos = |id_target: &str| {
+        order
+            .iter()
+            .position(|(_, x)| x.target == id_target)
+            .unwrap()
+    };
     assert!(pos("/proc/sys/fs/binfmt_misc") > pos("/proc"));
     // depth of efi mount is 1 (child of /)
     let efi = order.iter().find(|(_, x)| x.target == "/boot/efi").unwrap();

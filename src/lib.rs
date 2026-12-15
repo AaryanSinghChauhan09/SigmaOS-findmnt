@@ -99,7 +99,12 @@ pub fn parse_mountinfo(text: &str) -> Vec<MountEntry> {
             let id: u32 = pre_f[0].parse().ok()?;
             let parent_id: u32 = pre_f[1].parse().ok()?;
             // mountpoint is pre_f[4] (after maj:min root)
-            let unescape = |s: &str| s.replace("\\040", " ").replace("\\011", "\t").replace("\\012", "\n").replace("\\134", "\\");
+            let unescape = |s: &str| {
+                s.replace("\\040", " ")
+                    .replace("\\011", "\t")
+                    .replace("\\012", "\n")
+                    .replace("\\134", "\\")
+            };
             let opts = pre_f.get(5).unwrap_or(&"").to_string();
             Some(MountEntry {
                 id,
@@ -110,7 +115,11 @@ pub fn parse_mountinfo(text: &str) -> Vec<MountEntry> {
                 options: merge_options(pre_f.get(5).copied().unwrap_or(""), &post_f[2..].join(" ")),
                 vfs_options: opts,
                 propagation: if pre_f[5..].iter().any(|o| o.starts_with("shared")) {
-                    pre_f[5..].iter().find(|o| o.starts_with("shared")).unwrap_or(&"").to_string()
+                    pre_f[5..]
+                        .iter()
+                        .find(|o| o.starts_with("shared"))
+                        .unwrap_or(&"")
+                        .to_string()
                 } else if pre_f[5..].iter().any(|o| o.starts_with("master")) {
                     "slave".into()
                 } else {
@@ -159,7 +168,12 @@ pub fn tree_order(entries: &[MountEntry]) -> Vec<(usize, &MountEntry)> {
     }
     roots.sort_by(|a, b| a.target.cmp(&b.target));
     let mut out = Vec::new();
-    fn walk<'a>(e: &'a MountEntry, depth: usize, children: &BTreeMap<u32, Vec<&'a MountEntry>>, out: &mut Vec<(usize, &'a MountEntry)>) {
+    fn walk<'a>(
+        e: &'a MountEntry,
+        depth: usize,
+        children: &BTreeMap<u32, Vec<&'a MountEntry>>,
+        out: &mut Vec<(usize, &'a MountEntry)>,
+    ) {
         out.push((depth, e));
         if let Some(kids) = children.get(&e.id) {
             for k in kids {
