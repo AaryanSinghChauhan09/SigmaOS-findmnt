@@ -18,3 +18,7 @@ cargo fmt --check
 - Component manifest: `COMPONENT.toml`. Interconnect: `tools-sigmaos.sh`.
 - NO DEMO & NO STUB — real working code only.
 - Fidelity target: byte-identical output vs util-linux `findmnt`.
+
+## Repository Skill
+
+- Read `.agents/skills/sigmaos-findmnt-maintenance/SKILL.md` before changing code, tests, manifests, or documentation.
