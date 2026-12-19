@@ -1,6 +1,6 @@
 ---
 name: sigmaos-findmnt-maintenance
-description: Maintain SigmaOS-findmnt (system): findmnt(1)-compatible mount table tree lister
+description: "Maintain SigmaOS-findmnt (system): findmnt(1)-compatible mount table tree lister"
 ---
 
 # SigmaOS-findmnt Maintenance & Parity Skill
