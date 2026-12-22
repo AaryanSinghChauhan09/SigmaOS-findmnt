@@ -6,7 +6,7 @@ findmnt(1)-compatible mount table tree lister
 
 SigmaOS-findmnt is a SigmaOS component. **Language:** rust · **Tier:** 2 · **Stability:** stable
 
-**Provides:** `component`
+**Provides:** `findmnt`, `sigmaos-findmnt`
 
 **Depends on:** (none)
 
