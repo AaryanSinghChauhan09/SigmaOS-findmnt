@@ -89,7 +89,7 @@ Section: utils
 Priority: optional
 Depends: libc6
 Description: findmnt(1)-compatible mount table tree lister
- findmnt(1)-compatible mount table tree lister
+ SigmaOS component: findmnt(1)-compatible mount table tree lister
 CTL
 
 PKG_DESC="$(sed -n 's/^Description: //p' "${STAGE}/DEBIAN/control" | head -1)"
