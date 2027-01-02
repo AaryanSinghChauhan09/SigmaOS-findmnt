@@ -1,3 +1,5 @@
+#![forbid(unsafe_code)]
+
 //! findmnt — mount table lister.
 
 use sigmaos_findmnt::{load, matches_target};
