@@ -1,0 +1,1 @@
+**SigmaOS-findmnt** · [Repository](https://github.com/AaryanSinghChauhan09/SigmaOS-findmnt) · [Issues](https://github.com/AaryanSinghChauhan09/SigmaOS-findmnt/issues) · [SigmaOS Wiki](https://github.com/AaryanSinghChauhan09/SigmaOS/wiki)
