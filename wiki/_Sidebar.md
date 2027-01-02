@@ -1,6 +1,7 @@
 ## SigmaOS-findmnt
 
 - [Home](Home.md)
+- [Development-Plan](Development-Plan.md) — SigmaOS-findmnt — Development Plan
 - [findmnt_Wiki](findmnt_Wiki.md) — SigmaOS-findmnt Component Wiki
 
 ## Fleet
